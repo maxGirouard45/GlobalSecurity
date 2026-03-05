@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Global Security — Full Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:#4ab8ff; --red:#ff6060; --gold:#ffd070;
+    --green:#4affc8; --purple:#c84aff;
+    --white:#ffffff; --dim:rgba(180,210,255,0.75); --bg:#070d1a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#000; font-family:'Raleway',sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; }
+  .slide-wrapper { width:1080px; position:relative; }
+
+  .slide {
+    width:1080px; height:1080px;
+    background:var(--bg);
+    position:relative; overflow:hidden;
+    display:none; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .slide.active { display:flex; }
+
+  .stars {
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(1px 1px at  8% 12%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 22% 48%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 38%  6%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 52% 20%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 68% 22%, rgba(255,255,255,0.55) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 65%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 18%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 14% 88%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 63% 75%, rgba(255,255,255,0.35) 0%, transparent 100%);
+  }
+
+  .glow {
+    position:absolute; border-radius:50%;
+    pointer-events:none; filter:blur(90px);
+  }
+
+  /* Nav */
+  .nav-btn {
+    position:fixed; top:50%; transform:translateY(-50%);
+    background:rgba(74,184,255,0.1); border:1px solid rgba(74,184,255,0.3);
+    color:var(--blue); font-size:22px; width:46px; height:46px;
+    border-radius:50%; cursor:pointer; z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s;
+  }
+  .nav-btn:hover { background:rgba(74,184,255,0.25); }
+  #prevBtn { left:14px; } #nextBtn { right:14px; }
+
+  .nav { position:fixed; bottom:26px; left:50%; transform:translateX(-50%); display:flex; gap:10px; z-index:100; }
+  .nav-dot { width:9px; height:9px; border-radius:50%; background:rgba(74,184,255,0.25); border:1px solid rgba(74,184,255,0.45); cursor:pointer; transition:all 0.3s; }
+  .nav-dot.active { background:var(--blue); box-shadow:0 0 8px var(--blue); }
+
+  .slide-counter { position:fixed; top:18px; right:22px; font-size:12px; letter-spacing:0.15em; color:rgba(74,184,255,0.5); z-index:100; }
+
+  .slide-label { font-size:11px; letter-spacing:0.3em; text-transform:uppercase; opacity:0.7; margin-bottom:16px; }
+
+  /* Animations — applied per slide on .active */
+  @keyframes fadein  { from{opacity:0}                        to{opacity:1} }
+  @keyframes slideup { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes scalein { from{opacity:0;transform:scale(0.87)} to{opacity:1;transform:scale(1)} }
+  @keyframes expandline { from{width:0;opacity:0} to{opacity:1} }
+  @keyframes rotatering { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  /* ═══════════════════════════
+     SLIDE 1 — TITLE
+  ═══════════════════════════ */
+  #s1 .earth-bg {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
+    animation:fadein 2s ease 0.3s both;
+  }
+  #s1 .earth-bg img { width:800px; height:800px; border-radius:50%; object-fit:cover; opacity:0.15; }
+  #s1 .glow-c { width:650px; height:650px; background:rgba(15,60,150,0.25); top:50%; left:50%; transform:translate(-50%,-50%); }
+  #s1 .eyebrow { font-size:13px; font-weight:600; letter-spacing:0.35em; text-transform:uppercase; color:var(--blue); opacity:0; margin-bottom:26px; animation:fadein 0.8s ease 0.7s forwards; }
+  #s1 h1 { font-family:'Cormorant Garamond',serif; font-size:80px; font-weight:700; line-height:1.05; color:var(--white); text-align:center; margin-bottom:22px; animation:slideup 1s ease 1s both; }
+  #s1 h1 em { color:var(--blue); font-style:normal; }
+  #s1 .tagline { font-size:20px; font-weight:300; color:var(--dim); line-height:1.65; text-align:center; max-width:700px; animation:slideup 0.9s ease 1.6s both; margin-bottom:40px; }
+  #s1 .rule { height:1px; background:linear-gradient(to right,transparent,var(--blue),transparent); animation:expandline 1.4s ease 2.2s both; }
+
+  /* ═══════════════════════════
+     SLIDE 2 — THE THREAT
+  ═══════════════════════════ */
+  #s2 .glow-r { width:480px; height:320px; background:rgba(110,15,15,0.22); top:25%; left:15%; }
+  #s2 .glow-b { width:420px; height:420px; background:rgba(10,55,130,0.18); bottom:15%; right:10%; }
+  #s2 .slide-label { color:var(--red); animation:fadein 0.7s ease 0.4s both; }
+  #s2 .quote-mark { font-family:'Cormorant Garamond',serif; font-size:130px; color:var(--blue); line-height:0.5; opacity:0; animation:fadein 0.8s ease 0.6s forwards; display:block; margin-bottom:16px; }
+  #s2 .ql { font-family:'Cormorant Garamond',serif; font-size:40px; font-weight:600; font-style:italic; color:var(--white); line-height:1.5; display:block; margin-bottom:4px; }
+  #s2 .ql1 { animation:slideup 0.8s ease 0.9s both; }
+  #s2 .ql2 { animation:slideup 0.8s ease 1.3s both; }
+  #s2 .ql3 { animation:slideup 0.8s ease 1.7s both; }
+  #s2 .attr { font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--blue); display:block; margin-top:32px; animation:fadein 0.8s ease 2.3s both; }
+
+  /* ═══════════════════════════
+     SLIDE 3 — OLD MODEL
+  ═══════════════════════════ */
+  #s3 .glow-c { width:700px; height:700px; background:rgba(100,10,10,0.2); top:50%; left:50%; transform:translate(-50%,-50%); }
+  #s3 .slide-label { color:var(--red); animation:fadein 0.7s ease 0.3s both; }
+  #s3 .title { font-family:'Cormorant Garamond',serif; font-size:56px; font-weight:700; color:var(--white); text-align:center; margin-bottom:44px; animation:slideup 0.9s ease 0.5s both; }
+  #s3 .diagram { animation:scalein 1s ease 0.9s both; margin-bottom:36px; }
+  #s3 .caption { font-size:22px; font-weight:300; color:var(--dim); text-align:center; line-height:1.65; animation:fadein 0.8s ease 1.7s both; }
+  #s3 .caption strong { color:var(--red); font-weight:600; }
+
+  /* ═══════════════════════════
+     SLIDE 4 — THE SHIFT
+  ═══════════════════════════ */
+  #s4 .glow-l { width:500px; height:500px; background:rgba(120,10,10,0.22); top:40%; left:0%; }
+  #s4 .glow-r { width:500px; height:500px; background:rgba(10,60,140,0.22); top:40%; right:0%; }
+  #s4 .slide-label { color:var(--gold); animation:fadein 0.7s ease 0.3s both; }
+  #s4 .pivot { font-family:'Cormorant Garamond',serif; font-size:96px; font-weight:700; color:rgba(220,235,255,0.92); text-align:center; line-height:1.1; margin-bottom:24px; animation:scalein 1s ease 0.6s both; }
+  #s4 .pivot em { color:var(--blue); font-style:normal; }
+  #s4 .arrow-wrap { display:flex; align-items:center; justify-content:center; margin:14px 0 28px; animation:fadein 0.8s ease 1.4s both; }
+  #s4 .arrow-bar { height:6px; border-radius:3px 0 0 3px; background:linear-gradient(to right,rgba(255,96,96,0.7),var(--blue)); animation:expandline 1.2s ease 1.4s both; }
+  #s4 .arrow-head { width:0; height:0; border-top:12px solid transparent; border-bottom:12px solid transparent; border-left:18px solid var(--blue); }
+  #s4 .sub { font-size:22px; font-weight:300; color:rgba(180,210,255,0.8); text-align:center; line-height:1.8; max-width:780px; animation:fadein 0.9s ease 2.4s both; }
+
+  /* ═══════════════════════════
+     SLIDE 5 — NEW MODEL
+  ═══════════════════════════ */
+  #s5 .glow-c { width:650px; height:650px; background:rgba(10,60,140,0.3); top:50%; left:50%; transform:translate(-50%,-50%); }
+  #s5 .slide-label { color:var(--blue); animation:fadein 0.7s ease 0.3s both; }
+  #s5 .one-planet { font-family:'Cormorant Garamond',serif; font-size:64px; font-weight:700; color:var(--white); margin-bottom:28px; letter-spacing:0.03em; text-align:center; animation:slideup 0.9s ease 0.6s both; }
+  #s5 .globe-wrap { position:relative; width:320px; height:320px; display:flex; align-items:center; justify-content:center; margin:0 auto 28px; animation:scalein 1.2s ease 1s both; }
+  #s5 .ring { position:absolute; border-radius:50%; border:1px solid rgba(74,184,255,0.2); }
+  #s5 .r1 { width:344px; height:344px; }
+  #s5 .r2 { width:374px; height:374px; animation:rotatering 20s linear infinite; }
+  #s5 .orbit-dot { position:absolute; width:10px; height:10px; border-radius:50%; background:var(--blue); box-shadow:0 0 10px var(--blue); z-index:3; }
+  #s5 .earth-circle { width:280px; height:280px; border-radius:50%; overflow:hidden; border:2px solid rgba(74,184,255,0.7); box-shadow:0 0 40px rgba(74,184,255,0.4),0 0 80px rgba(74,184,255,0.15); position:relative; z-index:2; }
+  #s5 .earth-circle img { width:100%; height:100%; object-fit:cover; }
+  #s5 .one-future { font-family:'Cormorant Garamond',serif; font-size:42px; font-style:italic; color:var(--blue); text-align:center; margin-bottom:18px; animation:fadein 0.8s ease 2s both; }
+  #s5 .desc { font-size:22px; font-weight:300; color:var(--dim); text-align:center; line-height:1.75; animation:fadein 0.8s ease 2.5s both; }
+
+  /* ═══════════════════════════
+     SLIDE 6 — PILLARS
+  ═══════════════════════════ */
+  #s6 .glow-l { width:500px; height:500px; background:rgba(10,80,160,0.18); top:20%; left:-10%; }
+  #s6 .glow-r { width:500px; height:500px; background:rgba(80,10,140,0.15); bottom:20%; right:-10%; }
+  #s6 .slide-label { color:var(--blue); animation:fadein 0.7s ease 0.3s both; }
+  #s6 .title { font-family:'Cormorant Garamond',serif; font-size:54px; font-weight:700; color:var(--white); text-align:center; margin-bottom:44px; animation:slideup 0.9s ease 0.5s both; }
+  #s6 .pillars { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; width:100%; }
+  .pillar-card { background:rgba(255,255,255,0.035); border:1px solid rgba(100,180,255,0.15); border-radius:8px; padding:28px 22px; position:relative; overflow:hidden; }
+  .pillar-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .p1::before { background:linear-gradient(to right,var(--blue),transparent); }
+  .p2::before { background:linear-gradient(to right,var(--green),transparent); }
+  .p3::before { background:linear-gradient(to right,var(--purple),transparent); }
+  #s6 .p1 { animation:slideup 0.8s ease 0.9s both; }
+  #s6 .p2 { animation:slideup 0.8s ease 2.0s both; }
+  #s6 .p3 { animation:slideup 0.8s ease 3.1s both; }
+  .pillar-header { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .pillar-icon { font-size:28px; flex-shrink:0; }
+  .pillar-title { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; color:var(--white); line-height:1.2; }
+  .pillar-text { font-size:15px; color:var(--dim); line-height:1.68; }
+  #s6 .narration { margin-top:36px; text-align:center; font-size:19px; font-weight:400; font-style:italic; color:rgba(220,235,255,0.88); line-height:1.7; max-width:860px; animation:fadein 1s ease 4.2s both; margin-left:auto; margin-right:auto; }
+  #s6 .conclusion { margin-top:20px; text-align:center; font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:600; color:var(--blue); letter-spacing:0.02em; line-height:1.5; max-width:820px; animation:fadein 1.2s ease 5.4s both; margin-left:auto; margin-right:auto; }
+
+  /* ═══════════════════════════
+     SLIDE 7 — TABLE
+  ═══════════════════════════ */
+  #s7 .glow-tl { width:500px; height:400px; background:rgba(120,10,10,0.15); top:-5%; left:-5%; }
+  #s7 .glow-br { width:500px; height:400px; background:rgba(10,60,140,0.18); bottom:-5%; right:-5%; }
+  #s7 .slide-label { color:var(--blue); animation:fadein 0.7s ease 0.3s both; }
+  #s7 .title { font-family:'Cormorant Garamond',serif; font-size:52px; font-weight:700; color:var(--white); text-align:center; margin-bottom:30px; animation:slideup 0.9s ease 0.5s both; }
+  #s7 .title em { color:var(--blue); font-style:normal; }
+  #s7 .tbl-wrap { width:100%; animation:fadein 0.9s ease 1s both; }
+  #s7 table { width:100%; border-collapse:collapse; }
+  #s7 thead tr { background:rgba(255,255,255,0.045); }
+  #s7 thead th { padding:11px 16px; font-size:13px; letter-spacing:0.15em; text-transform:uppercase; font-weight:600; text-align:left; border-bottom:1px solid rgba(100,180,255,0.18); }
+  #s7 th.h-issue { color:rgba(255,255,255,0.4); width:16%; }
+  #s7 th.h-old   { color:var(--red);  width:28%; }
+  #s7 th.h-new   { color:var(--blue); width:28%; }
+  #s7 th.h-cost  { color:var(--gold); width:28%; }
+  #s7 tbody tr:nth-child(even) td { background:rgba(255,255,255,0.02); }
+  #s7 tbody td { padding:12px 16px; font-size:15px; line-height:1.4; text-align:left; }
+  #s7 td.c-issue { color:rgba(255,255,255,0.55); font-weight:600; font-size:13px; }
+  #s7 td.c-old   { color:rgba(255,120,120,0.88); }
+  #s7 td.c-new   { color:rgba(100,200,255,0.92); }
+  #s7 td.c-cost  { color:rgba(255,208,80,0.88); }
+  #s7 .footer-note { margin-top:22px; text-align:center; font-size:17px; font-weight:400; font-style:italic; color:rgba(220,235,255,0.88); line-height:1.6; animation:fadein 1s ease 2.2s both; }
+  #s7 .progression { margin-top:20px; display:flex; align-items:center; justify-content:center; gap:0; animation:fadein 1s ease 3s both; }
+  #s7 .prog-item { font-size:15px; font-weight:600; letter-spacing:0.08em; color:rgba(180,210,255,0.6); text-transform:uppercase; }
+  #s7 .prog-arrow { color:var(--blue); font-size:18px; margin:0 10px; }
+  #s7 .prog-end { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; color:var(--blue); letter-spacing:0.06em; }
+
+  /* ═══════════════════════════
+     SLIDE 8 — CLOSING
+  ═══════════════════════════ */
+  #s8 .glow-c { width:800px; height:800px; background:rgba(8,45,110,0.22); top:50%; left:50%; transform:translate(-50%,-50%); }
+  #s8 .earth-bg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; animation:fadein 2s ease 0.2s both; }
+  #s8 .earth-bg img { width:860px; height:860px; border-radius:50%; object-fit:cover; opacity:0.1; }
+  #s8 .opening { font-family:'Cormorant Garamond',serif; font-size:42px; font-weight:700; color:var(--blue); letter-spacing:0.04em; margin-bottom:32px; text-align:center; animation:fadein 1s ease 0.6s both; }
+  #s8 .rule { height:1px; background:linear-gradient(to right,transparent,var(--blue),transparent); margin-bottom:32px; animation:expandline 1.2s ease 1.2s both; }
+  #s8 .cl { font-family:'Cormorant Garamond',serif; font-size:32px; font-style:italic; color:rgba(220,235,255,0.92); line-height:1.7; display:block; }
+  #s8 .cl1 { animation:slideup 0.8s ease 1.6s both; }
+  #s8 .cl2 { animation:slideup 0.8s ease 2.1s both; }
+  #s8 .cl3 { animation:slideup 0.8s ease 2.6s both; }
+  #s8 .cl4 { animation:slideup 0.8s ease 3.1s both; }
+  #s8 .rule2 { height:1px; background:linear-gradient(to right,transparent,var(--blue),transparent); margin:32px 0 26px; animation:expandline 1.4s ease 3.8s both; }
+  #s8 .tags { font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:rgba(74,184,255,0.55); text-align:center; animation:fadein 1s ease 4.4s both; }
+
+  /* ═══ NARRATION BAR ═══ */
+  .narration-bar {
+    position: fixed;
+    bottom: 66px; left: 0; right: 0;
+    padding: 12px 80px;
+    text-align: center;
+    z-index: 10;
+  }
+  .nar-line {
+    display: block;
+    font-family: 'Raleway', sans-serif;
+    font-size: 17px;
+    font-weight: 300;
+    color: rgba(210,228,255,0.88);
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+    opacity: 0;
+  }
+
+  /* ═══ SLIDE 8 — CLANS TO PEACE ═══ */
+  .ctp-node {
+    display:flex; flex-direction:column; align-items:center;
+    opacity:0.18; transform:translateY(6px) scale(0.96);
+    transition:opacity 0.4s ease, transform 0.4s ease, color 0.4s ease;
+    color:rgba(180,210,255,0.5); flex-shrink:0;
+  }
+  .ctp-node.lit { opacity:1; transform:translateY(0) scale(1); color:var(--white); }
+
+  .ctp-circle {
+    width:48px; height:48px; border-radius:50%;
+    border:1px solid rgba(148,163,184,0.3);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Raleway',sans-serif; font-size:14px; font-weight:600;
+    background:rgba(255,255,255,0.03);
+    transition:border-color 0.4s ease, box-shadow 0.4s ease;
+    margin-bottom:10px;
+  }
+  .ctp-node.lit .ctp-circle {
+    border-color:var(--blue);
+    box-shadow:0 0 0 1px rgba(74,184,255,0.35), 0 0 22px rgba(74,184,255,0.4);
+  }
+  .ctp-node.ctp-peace.lit .ctp-circle {
+    border-color:var(--blue);
+    box-shadow:0 0 0 1px rgba(74,184,255,0.6), 0 0 40px rgba(74,184,255,0.7);
+    background:radial-gradient(circle at 30% 0, rgba(74,184,255,0.25), transparent 60%);
+  }
+  .ctp-node.ctp-peace.lit { color:var(--blue); }
+
+  .ctp-label {
+    font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    font-weight:600;
+  }
+
+  .ctp-connector {
+    flex:1; height:2px; min-width:40px;
+    background:rgba(148,163,184,0.15);
+    transition:background 0.5s ease;
+    margin-bottom:20px;
+  }
+  .ctp-connector.lit {
+    background:linear-gradient(to right, var(--blue), rgba(74,184,255,0.2));
+  }
+  .ctp-connector.ctp-to-peace.lit {
+    background:linear-gradient(to right, var(--blue), rgba(74,184,255,0.4));
+  }
+
+</style>
+</head>
+<body>
+<div class="slide-wrapper">
+
+<!-- SLIDE 1 -->
+<div class="slide active" id="s1">
+  <div class="stars"></div>
+  <div class="glow glow-c"></div>
+  <div class="earth-bg"><img src="images/earth-1.png" alt="Earth"></div>
+  <div style="position:relative;z-index:2;text-align:center;padding:0 80px;">
+    <div class="eyebrow">A Framework for the 21st Century</div>
+    <h1>The Best National Security<br>Is <em>Global Security</em></h1>
+    <p class="tagline">For generations, nations have measured their security by the strength of their weapons. What if we have been asking the wrong question entirely?</p>
+    <div class="rule" style="width:300px;margin:0 auto;"></div>
+  
+  <div class="narration-bar">
+    <span class="nar-line" style="animation:fadein 0.9s ease 2.6s both;">We have spent centuries perfecting the art of destroying one another.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.4s both;">Perhaps it is time we became equally skilled at something harder.</span>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide" id="s2">
+  <div class="stars"></div>
+  <div class="glow glow-r"></div>
+  <div class="glow glow-b"></div>
+  <div style="position:relative;z-index:2;text-align:center;padding:0 100px;max-width:960px;">
+    <div class="slide-label">The Real Threat</div>
+    <span class="quote-mark">"</span>
+    <span class="ql ql1">The greatest threat to any nation is not its neighbors.</span>
+    <span class="ql ql2">It is the conditions that make neighbors into enemies.</span>
+    <span class="ql ql3">Secure the planet, and you secure every nation on it.</span>
+    <span class="attr">Core Principle of Global Security Doctrine</span>
+  
+  <div class="narration-bar">
+    <span class="nar-line" style="animation:fadein 0.9s ease 2.6s both;">Poverty, desperation, and ecological collapse do not ask for passports.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.4s both;">They are the conditions in which conflict becomes inevitable.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 4.2s both;">Address the conditions — and you address the conflict.</span>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide" id="s3">
+  <div class="stars"></div>
+  <div class="glow glow-c"></div>
+  <div style="position:relative;z-index:2;text-align:center;width:100%;padding:0 80px;">
+    <div class="slide-label">The Old Model</div>
+    <div class="title">Nations Divided Against Themselves</div>
+    <div class="diagram">
+      <svg viewBox="0 0 700 300" width="680" height="290" xmlns="http://www.w3.org/2000/svg">
+        <line x1="175" y1="88"  x2="355" y2="70"  stroke="rgba(255,100,100,0.55)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="130" y1="185" x2="300" y2="205" stroke="rgba(255,100,100,0.45)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="155" y1="115" x2="155" y2="168" stroke="rgba(255,100,100,0.45)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="372" y1="95"  x2="372" y2="178" stroke="rgba(255,100,100,0.45)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="192" y1="95"  x2="255" y2="138" stroke="rgba(255,120,80,0.45)"  stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="350" y1="88"  x2="288" y2="138" stroke="rgba(255,120,80,0.45)"  stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="162" y1="188" x2="248" y2="162" stroke="rgba(200,80,255,0.45)"  stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="338" y1="193" x2="302" y2="165" stroke="rgba(255,80,150,0.45)"  stroke-width="2" stroke-dasharray="6,4"/>
+        <circle cx="148" cy="95"  r="68" fill="rgba(255,80,80,0.15)"  stroke="rgba(255,80,80,0.6)"   stroke-width="2"/>
+        <text x="148" y="89"  text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="12" font-family="Raleway,sans-serif" font-weight="600">NATION</text>
+        <text x="148" y="108" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-size="15" font-family="Raleway,sans-serif" font-weight="700">A</text>
+        <circle cx="370" cy="75"  r="60" fill="rgba(255,120,80,0.15)" stroke="rgba(255,120,80,0.6)"  stroke-width="2"/>
+        <text x="370" y="69"  text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="12" font-family="Raleway,sans-serif" font-weight="600">NATION</text>
+        <text x="370" y="88"  text-anchor="middle" fill="rgba(255,255,255,0.9)" font-size="15" font-family="Raleway,sans-serif" font-weight="700">B</text>
+        <circle cx="128" cy="218" r="58" fill="rgba(200,80,255,0.15)" stroke="rgba(200,80,255,0.6)"  stroke-width="2"/>
+        <text x="128" y="212" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="12" font-family="Raleway,sans-serif" font-weight="600">NATION</text>
+        <text x="128" y="231" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-size="15" font-family="Raleway,sans-serif" font-weight="700">C</text>
+        <circle cx="362" cy="210" r="62" fill="rgba(255,80,150,0.15)" stroke="rgba(255,80,150,0.6)"  stroke-width="2"/>
+        <text x="362" y="204" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="12" font-family="Raleway,sans-serif" font-weight="600">NATION</text>
+        <text x="362" y="223" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-size="15" font-family="Raleway,sans-serif" font-weight="700">D</text>
+        <circle cx="258" cy="152" r="52" fill="rgba(255,160,80,0.15)" stroke="rgba(255,160,80,0.6)"  stroke-width="2"/>
+        <text x="258" y="146" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="12" font-family="Raleway,sans-serif" font-weight="600">NATION</text>
+        <text x="258" y="165" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-size="15" font-family="Raleway,sans-serif" font-weight="700">E</text>
+        <text x="570" y="112" text-anchor="middle" fill="rgba(255,208,80,0.85)" font-size="15" font-family="Raleway,sans-serif" font-weight="600">$2 TRILLION</text>
+        <text x="570" y="134" text-anchor="middle" fill="rgba(255,208,80,0.65)" font-size="13" font-family="Raleway,sans-serif">wasted every year</text>
+        <text x="570" y="154" text-anchor="middle" fill="rgba(255,208,80,0.65)" font-size="13" font-family="Raleway,sans-serif">on military competition</text>
+        <line x1="510" y1="132" x2="430" y2="152" stroke="rgba(255,208,80,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
+      </svg>
+    </div>
+    <div class="caption">Each nation spends its wealth preparing to fight the others.<br><strong>No one wins. The planet loses.</strong></div>
+  
+  <div class="narration-bar">
+    <span class="nar-line" style="animation:fadein 0.9s ease 2.2s both;">Every dollar spent on a weapon is a dollar not spent on a school, a hospital, or a forest.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.2s both;">The old model does not make nations safer.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 4.0s both;">It simply makes the world more dangerous for everyone.</span>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide" id="s4">
+  <div class="stars"></div>
+  <div class="glow glow-l"></div>
+  <div class="glow glow-r"></div>
+  <div style="position:relative;z-index:2;text-align:center;padding:0 80px;">
+    <div class="slide-label">The Turning Point</div>
+    <div class="pivot">It is time to<br><em>Rethink Security.</em></div>
+    <div class="arrow-wrap">
+      <div class="arrow-bar" style="width:500px;"></div>
+      <div class="arrow-head"></div>
+    </div>
+    <div class="sub">The old model demands we pour our wealth into weapons.<br>The new model asks us to invest that same wealth<br>in the conditions that make weapons unnecessary.</div>
+  
+  <div class="narration-bar">
+    <span class="nar-line" style="animation:fadein 0.9s ease 2.8s both;">The question is not whether we can afford to change.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.6s both;">The question is whether we can afford not to.</span>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide" id="s5">
+  <div class="stars"></div>
+  <div class="glow glow-c"></div>
+  <div style="position:relative;z-index:2;width:100%;text-align:center;padding:40px 80px 0;">
+    <div class="slide-label">The New Model</div>
+    <div class="one-planet">One Planet</div>
+    <div class="globe-wrap">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="orbit-dot" style="top:12px;left:50%;transform:translateX(-50%)"></div>
+      <div class="orbit-dot" style="bottom:12px;left:50%;transform:translateX(-50%)"></div>
+      <div class="orbit-dot" style="left:12px;top:50%;transform:translateY(-50%)"></div>
+      <div class="orbit-dot" style="right:12px;top:50%;transform:translateY(-50%)"></div>
+      <div class="orbit-dot" style="top:34px;right:34px;width:7px;height:7px;"></div>
+      <div class="orbit-dot" style="bottom:34px;left:34px;width:7px;height:7px;"></div>
+      <div class="earth-circle"><img src="images/earth-1.png" alt="Earth"></div>
+    </div>
+    <div class="one-future">One Future</div>
+    <div class="desc">Nations cooperate around shared threats.<br>Security means stability for everyone.</div>
+  
+  <div class="narration-bar">
+    <span class="nar-line" style="animation:fadein 0.9s ease 2.8s both;">From space, there are no borders. No flags. No enemies.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.6s both;">There is only one fragile, luminous world —</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 4.4s both;">and every living thing on it, bound by the same fate.</span>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide" id="s6">
+  <div class="stars"></div>
+  <div class="glow glow-l"></div>
+  <div class="glow glow-r"></div>
+  <div style="position:relative;z-index:2;width:100%;text-align:center;padding:50px 60px 40px;">
+    <div class="slide-label">The Foundation</div>
+    <div class="title">Three Pillars of Global Security</div>
+    <div class="pillars">
+      <div class="pillar-card p1">
+        <div class="pillar-header"><span class="pillar-icon">🌍</span><div class="pillar-title">Planetary Habitability</div></div>
+        <div class="pillar-text">Climate, clean water, food systems, and ecological stability are prerequisites for any national security. A nation cannot be secure on a dying planet.</div>
+      </div>
+      <div class="pillar-card p2">
+        <div class="pillar-header"><span class="pillar-icon">🤝</span><div class="pillar-title">Sovereign Equality</div></div>
+        <div class="pillar-text">Every nation's right to self-determination is respected. Security is not achieved by dominating others — it is achieved by making domination unnecessary.</div>
+      </div>
+      <div class="pillar-card p3">
+        <div class="pillar-header"><span class="pillar-icon">⚖️</span><div class="pillar-title">Shared Threat Response</div></div>
+        <div class="pillar-text">Pandemics, climate events, and economic collapse do not respect borders. Cooperative frameworks outperform competitive ones against these threats.</div>
+      </div>
+    </div>
+    <div class="narration">"Throughout history, one pattern persists: each technological revolution in warfare opens with a period of decisive advantage for the attacker, followed by adaptation, proliferation, and a return to costly stalemate — until the next revolution begins."</div>
+    <div class="conclusion">What the history of warfare shows us<br>is that peace is the much better solution.</div>
+  
+  <div class="narration-bar">
+    <span class="nar-line" style="animation:fadein 0.9s ease 2.2s both;">Nature has never recognised the boundaries we draw on maps.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.0s both;">Neither does a virus. Neither does a rising sea.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.8s both;">Our threats are shared. And so must be our response.</span>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide" id="s7">
+  <div class="stars"></div>
+  <div class="glow glow-tl"></div>
+  <div class="glow glow-br"></div>
+  <div style="position:relative;z-index:2;width:100%;text-align:center;padding:44px 56px 0;">
+    <div class="slide-label">The Comparison</div>
+    <div class="title">Two Models. <em>One Choice.</em></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th class="h-issue">Issue</th>
+          <th class="h-old">Competitive Model</th>
+          <th class="h-new">Cooperative Model</th>
+          <th class="h-cost">True Cost</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="c-issue">Goal</td><td class="c-old">Superiority over rivals</td><td class="c-new">Stability for all nations</td><td class="c-cost">Endless arms spending</td></tr>
+          <tr><td class="c-issue">Threat Definition</td><td class="c-old">Other countries</td><td class="c-new">Climate, disease, collapse</td><td class="c-cost">Wrong enemy, wrong fight</td></tr>
+          <tr><td class="c-issue">Resources Used</td><td class="c-old">Arms races, military spending</td><td class="c-new">Diplomacy, shared infrastructure</td><td class="c-cost">$2 trillion/yr squandered</td></tr>
+          <tr><td class="c-issue">Outcome Logic</td><td class="c-old">Zero-sum: my gain, your loss</td><td class="c-new">Positive-sum: we rise together</td><td class="c-cost">Prosperity sacrificed for dominance</td></tr>
+          <tr><td class="c-issue">Sovereignty</td><td class="c-old">Enforced through power</td><td class="c-new">Protected through mutual respect</td><td class="c-cost">Perpetual conflict, no winner</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer-note">The numbers are stark. Two trillion dollars spent every year on military competition —<br>while the oceans rise and the forests burn.</div>
+
+  
+  <div class="narration-bar">
+    <span class="nar-line" style="animation:fadein 0.9s ease 2.2s both;">Every civilization that has ever fallen believed it was permanent.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.2s both;">The pattern is always the same: escalation, exhaustion, collapse.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 4.0s both;">We are not condemned to repeat it.</span>
+  </div>
+</div>
+</div>
+
+
+<!-- SLIDE 8 — CLANS TO PEACE -->
+<div class="slide" id="s8">
+  <div class="stars"></div>
+  <div class="glow" style="width:600px;height:600px;background:rgba(10,60,140,0.22);top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+
+  <div style="position:relative;z-index:2;width:100%;text-align:center;padding:0 80px;">
+    <div class="slide-label" style="color:var(--blue);animation:fadein 0.7s ease 0.3s both;">From Conflict to Cooperation</div>
+
+    <div style="font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:700;color:var(--white);line-height:1.2;margin-bottom:52px;animation:slideup 0.9s ease 0.5s both;">
+      What the history of warfare shows us is that<br>
+      <span style="color:var(--blue);">peace is the better solution.</span>
+    </div>
+
+    <!-- Timeline -->
+    <div id="ctp-timeline" style="display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:44px;animation:fadein 0.8s ease 1s both;">
+
+      <div class="ctp-node" data-i="0">
+        <div class="ctp-circle">C</div>
+        <div class="ctp-label">Clans</div>
+      </div>
+      <div class="ctp-connector" data-i="0"></div>
+
+      <div class="ctp-node" data-i="1">
+        <div class="ctp-circle">T</div>
+        <div class="ctp-label">Tribes</div>
+      </div>
+      <div class="ctp-connector" data-i="1"></div>
+
+      <div class="ctp-node" data-i="2">
+        <div class="ctp-circle">Ci</div>
+        <div class="ctp-label">Cities</div>
+      </div>
+      <div class="ctp-connector" data-i="2"></div>
+
+      <div class="ctp-node" data-i="3">
+        <div class="ctp-circle">Co</div>
+        <div class="ctp-label">Countries</div>
+      </div>
+      <div class="ctp-connector" data-i="3"></div>
+
+      <div class="ctp-node" data-i="4">
+        <div class="ctp-circle">∑</div>
+        <div class="ctp-label">Coalitions</div>
+      </div>
+      <div class="ctp-connector ctp-to-peace" data-i="4"></div>
+
+      <div class="ctp-node ctp-peace" data-i="5">
+        <div class="ctp-circle">🌍</div>
+        <div class="ctp-label">Planetary<br>Cooperation</div>
+      </div>
+
+    </div>
+
+    <!-- Note box -->
+    <div id="ctp-note" style="font-family:'Cormorant Garamond',serif;font-size:26px;font-style:italic;color:rgba(220,235,255,0.88);line-height:1.75;max-width:820px;margin:0 auto;min-height:100px;transition:opacity 0.4s ease;">
+      Clans protect kin. Tribes coordinate clans. Each step up the ladder of scale makes cooperation more powerful than conflict.
+    </div>
+
+    <div style="margin-top:28px;font-size:13px;letter-spacing:0.15em;color:rgba(74,184,255,0.45);animation:fadein 1s ease 1.5s both;">
+      CLICK OR PRESS → TO ADVANCE
+    </div>
+  </div>
+
+  <div class="narration-bar" id="ctp-narration-bar">
+    <span class="nar-line" id="ctp-nar-text" style="opacity:1;transition:opacity 0.5s ease;font-size:18px;"></span>
+  </div>
+</div>
+
+<!-- SLIDE 9 — CLOSING -->
+<div class="slide" id="s9">
+  <div class="stars"></div>
+  <div class="glow glow-c"></div>
+  <div class="earth-bg"><img src="images/earth-1.png" alt="Earth"></div>
+  <div style="position:relative;z-index:2;text-align:center;padding:0 100px;width:100%;">
+    <div class="opening">A planet where all life can thrive.</div>
+    <div class="rule" style="width:320px;margin:0 auto 32px;"></div>
+    <span class="cl cl1">Humans have become the stewards of this planet,</span>
+    <span class="cl cl2">and our children — along with every generation yet to come —</span>
+    <span class="cl cl3">are counting on us to leave them a world that is</span>
+    <span class="cl cl4">safe, sustainable, stable, and above all, peaceful.</span>
+    <div class="rule2" style="width:320px;margin:32px auto 26px;"></div>
+    <div class="tags">Climate &nbsp;·&nbsp; Sovereignty &nbsp;·&nbsp; Cooperation</div>
+  
+  <div class="narration-bar">
+    <span class="nar-line" style="animation:fadein 0.9s ease 2.0s both;">The most remarkable thing about humanity is not our capacity for war.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 3.0s both;">It is our capacity, when we choose it, for extraordinary cooperation.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 4.0s both;">That choice is available to us now.</span>
+    <span class="nar-line" style="animation:fadein 0.9s ease 4.8s both;">It has always been available to us.</span>
+  </div>
+</div>
+</div>
+
+<!-- Navigation -->
+<button class="nav-btn" id="prevBtn">‹</button>
+<button class="nav-btn" id="nextBtn">›</button>
+<div class="nav">
+  <div class="nav-dot active" data-i="0"></div>
+  <div class="nav-dot" data-i="1"></div>
+  <div class="nav-dot" data-i="2"></div>
+  <div class="nav-dot" data-i="3"></div>
+  <div class="nav-dot" data-i="4"></div>
+  <div class="nav-dot" data-i="5"></div>
+  <div class="nav-dot" data-i="6"></div>
+  <div class="nav-dot" data-i="7"></div>
+  <div class="nav-dot" data-i="8"></div>
+</div>
+<div class="slide-counter" id="ctr">1 / 9</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dots   = document.querySelectorAll('.nav-dot');
+  const ctr    = document.getElementById('ctr');
+  let cur = 0;
+
+  function goTo(n) {
+    slides[cur].classList.remove('active');
+    dots[cur].classList.remove('active');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    dots[cur].classList.add('active');
+    ctr.textContent = (cur + 1) + ' / 9';
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', () => goTo(cur + 1));
+  document.getElementById('prevBtn').addEventListener('click', () => goTo(cur - 1));
+  dots.forEach(d => d.addEventListener('click', () => goTo(+d.dataset.i)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(cur + 1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(cur - 1);
+  });
+
+  // Clans to Planetary Cooperation — auto-advance
+  let ctpStep = 0;
+  let ctpTimer = null;
+  const ctpNodes = document.querySelectorAll('.ctp-node');
+  const ctpConnectors = document.querySelectorAll('.ctp-connector');
+  const ctpNote = document.getElementById('ctp-note');
+  const ctpNarText = document.getElementById('ctp-nar-text');
+
+  const ctpNarrations = [
+    "Clans protect kin. Each step up the ladder of scale makes cooperation more powerful than conflict.",
+    "Tribes emerge when clans realize they survive better together than alone.",
+    "Cities appear when tribes settle, specialize, and build shared rules instead of constant raids.",
+    "Countries form when cities and regions accept a common framework to reduce internal war.",
+    "Coalitions arise when countries choose cooperation on problems no border can solve alone.",
+    "Planetary cooperation is not idealism. It is simply the next step in a pattern humanity has been following the entire time."
+  ];
+
+  const ctpBodyNotes = [
+    "Clans protect kin. Tribes coordinate clans.",
+    "Tribes emerge when clans realize they survive better together.",
+    "Cities appear when tribes settle and build shared rules.",
+    "Countries form when regions accept a common framework.",
+    "Coalitions arise when countries choose cooperation over rivalry.",
+    "Every conflict we pass to our children is a measure of our failure.\nEvery war is a debt they did not borrow.\nWe are not defined by the enemies we defeated —\nbut by the dignity, the humanity, and the world\nwe had the integrity to leave behind."
+  ];
+
+  function ctpRender() {
+    ctpNodes.forEach((n, i) => n.classList.toggle('lit', i <= ctpStep));
+    ctpConnectors.forEach((c, i) => c.classList.toggle('lit', i < ctpStep));
+    if (ctpNote) {
+      ctpNote.style.opacity = '0';
+      setTimeout(() => {
+        ctpNote.innerHTML = ctpBodyNotes[ctpStep].replace(/\n/g, '<br>');
+        ctpNote.style.opacity = '1';
+      }, 200);
+    }
+    if (ctpNarText) {
+      ctpNarText.style.opacity = '0';
+      setTimeout(() => {
+        ctpNarText.textContent = ctpNarrations[ctpStep];
+        ctpNarText.style.opacity = '1';
+      }, 300);
+    }
+  }
+
+  function ctpStart() {
+    ctpStep = 0;
+    ctpRender();
+    ctpTimer = setInterval(() => {
+      if (ctpStep < ctpNodes.length - 1) {
+        ctpStep++;
+        ctpRender();
+      } else {
+        clearInterval(ctpTimer);
+      }
+    }, 3000);
+  }
+
+  function ctpStop() {
+    if (ctpTimer) { clearInterval(ctpTimer); ctpTimer = null; }
+  }
+
+  // Hook into goTo
+  const origGoTo = goTo;
+  goTo = function(n) {
+    origGoTo(n);
+    const total = document.querySelectorAll('.slide').length;
+    const idx = (n + total) % total;
+    if (idx === 7) {
+      ctpStop();
+      setTimeout(ctpStart, 800);
+    } else {
+      ctpStop();
+    }
+  };
+
+  ctpRender();
+
+</script>
+</div>
+</body>
+</html>
